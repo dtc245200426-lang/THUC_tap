@@ -1,0 +1,94 @@
+@baseUrl = https://jsonplaceholder.typicode.com
+
+### 01. GET - Lay danh sach bai viet
+
+GET {{baseUrl}}/posts
+Accept: application/json
+
+
+### 02. GET - Lay chi tiet bai viet
+
+GET {{baseUrl}}/posts/1
+Accept: application/json
+
+
+### 03. POST - Tao bai viet moi
+
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{
+    "title": "Hoc RESTful API",
+    "body": "Bai thuc hanh Buoi 4",
+    "userId": 1
+}
+
+
+### 04. PUT - Thay the toan bo bai viet
+
+PUT {{baseUrl}}/posts/1
+Content-Type: application/json
+
+{
+    "id": 1,
+    "title": "Hoc SQL va RESTful API",
+    "body": "Cap nhat toan bo noi dung",
+    "userId": 1
+}
+
+
+### 05. PATCH - Cap nhat mot phan bai viet
+
+PATCH {{baseUrl}}/posts/1
+Content-Type: application/json
+
+{
+    "title": "Thuc hanh RESTful API Buoi 4"
+}
+
+
+### 06. DELETE - Xoa bai viet
+
+DELETE {{baseUrl}}/posts/1
+
+
+### 07. GET - Pagination
+
+GET {{baseUrl}}/posts?_page=1&_limit=10
+
+
+### 08. GET - Filtering
+
+GET {{baseUrl}}/posts?userId=1
+
+
+### 09. GET - Sorting
+
+GET {{baseUrl}}/posts?_sort=id&_order=desc
+
+
+### 10. GET - Pagination, Filtering, Sorting
+
+GET {{baseUrl}}/posts?userId=1&_page=1&_limit=5&_sort=id&_order=desc
+
+
+### 11. GET - Kiem thu 404 Not Found
+
+GET {{baseUrl}}/posts/999999
+
+
+### 12. GET - Lay danh sach binh luan
+
+GET {{baseUrl}}/posts/1/comments
+
+
+### 13. POST - Tao binh luan
+
+POST {{baseUrl}}/posts/1/comments
+Content-Type: application/json
+
+{
+    "name": "RESTful API",
+    "email": "student@example.com",
+    "body": "Bai viet rat huu ich"
+}

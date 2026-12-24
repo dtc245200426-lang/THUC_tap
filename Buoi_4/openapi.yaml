@@ -1,0 +1,667 @@
+openapi: 3.0.3
+
+info:
+  title: Blog Management API
+  description: RESTful API for Blog System
+  version: 1.0.0
+
+servers:
+  - url: https://api.example.com/api/v1
+    description: Example API Server
+
+tags:
+  - name: Posts
+    description: Quan ly bai viet
+  - name: Comments
+    description: Quan ly binh luan
+
+paths:
+  /posts:
+    get:
+      tags:
+        - Posts
+      summary: Lay danh sach bai viet
+      operationId: getPosts
+      parameters:
+        - name: page
+          in: query
+          description: So trang
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+
+        - name: limit
+          in: query
+          description: So bai viet moi trang
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+
+        - name: categoryId
+          in: query
+          description: Loc theo danh muc
+          schema:
+            type: integer
+            minimum: 1
+
+        - name: sort
+          in: query
+          description: Truong sap xep
+          schema:
+            type: string
+            enum: [createdAt]
+            default: createdAt
+
+        - name: order
+          in: query
+          description: Thu tu sap xep
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+
+      responses:
+        '200':
+          description: Lay danh sach thanh cong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags:
+        - Posts
+      summary: Tao bai viet moi
+      operationId: createPost
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+
+      responses:
+        '201':
+          description: Tao bai viet thanh cong
+          headers:
+            Location:
+              description: Duong dan bai viet moi
+              schema:
+                type: string
+                example: /api/v1/posts/101
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /posts/{postId}:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+
+    get:
+      tags:
+        - Posts
+      summary: Lay chi tiet bai viet
+      operationId: getPostById
+
+      responses:
+        '200':
+          description: Lay bai viet thanh cong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    put:
+      tags:
+        - Posts
+      summary: Thay the toan bo bai viet
+      description: Chi chu so huu bai viet hoac Admin co quyen cap nhat.
+      operationId: replacePost
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+
+      responses:
+        '200':
+          description: Cap nhat bai viet thanh cong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    patch:
+      tags:
+        - Posts
+      summary: Cap nhat mot phan bai viet
+      description: Chi chu so huu bai viet hoac Admin co quyen cap nhat.
+      operationId: updatePost
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePostRequest'
+
+      responses:
+        '200':
+          description: Cap nhat bai viet thanh cong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags:
+        - Posts
+      summary: Xoa bai viet
+      description: Chi chu so huu bai viet hoac Admin co quyen xoa.
+      operationId: deletePost
+      security:
+        - bearerAuth: []
+
+      responses:
+        '204':
+          description: Xoa bai viet thanh cong
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /posts/{postId}/comments:
+    parameters:
+      - $ref: '#/components/parameters/PostId'
+
+    get:
+      tags:
+        - Comments
+      summary: Lay danh sach binh luan
+      operationId: getComments
+
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+
+      responses:
+        '200':
+          description: Lay danh sach binh luan thanh cong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags:
+        - Comments
+      summary: Tao binh luan moi
+      operationId: createComment
+      security:
+        - bearerAuth: []
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+
+      responses:
+        '201':
+          description: Tao binh luan thanh cong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    PostId:
+      name: postId
+      in: path
+      description: ID cua bai viet
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+
+  schemas:
+
+    CreatePostRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - content
+        - categoryId
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Hoc RESTful API
+        content:
+          type: string
+          minLength: 1
+          example: Bai thuc hanh Data Engineering Buoi 4
+        categoryId:
+          type: integer
+          minimum: 1
+          example: 2
+
+    UpdatePostRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Tieu de bai viet moi
+        content:
+          type: string
+          minLength: 1
+          example: Noi dung da cap nhat
+        categoryId:
+          type: integer
+          minimum: 1
+          example: 2
+
+    Post:
+      type: object
+      required:
+        - id
+        - title
+        - content
+        - userId
+        - categoryId
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+          example: 101
+        title:
+          type: string
+          example: Hoc RESTful API
+        content:
+          type: string
+          example: Bai thuc hanh Buoi 4
+        userId:
+          type: integer
+          example: 1
+        categoryId:
+          type: integer
+          example: 2
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-24T08:00:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-24T09:00:00Z'
+
+    CreateCommentRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          example: Bai viet rat huu ich
+
+    Comment:
+      type: object
+      required:
+        - id
+        - postId
+        - userId
+        - content
+        - createdAt
+      properties:
+        id:
+          type: integer
+          example: 1
+        postId:
+          type: integer
+          example: 101
+        userId:
+          type: integer
+          example: 2
+        content:
+          type: string
+          example: Bai viet rat huu ich
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-24T10:00:00Z'
+
+    Pagination:
+      type: object
+      required:
+        - page
+        - limit
+        - totalItems
+        - totalPages
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 10
+        totalItems:
+          type: integer
+          minimum: 0
+          example: 100
+        totalPages:
+          type: integer
+          minimum: 0
+          example: 10
+
+    PostResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+          example: true
+        data:
+          $ref: '#/components/schemas/Post'
+
+    PostListResponse:
+      type: object
+      required:
+        - success
+        - data
+        - pagination
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    CommentResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+          example: true
+        data:
+          $ref: '#/components/schemas/Comment'
+
+    CommentListResponse:
+      type: object
+      required:
+        - success
+        - data
+        - pagination
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+          example: true
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    ErrorDetail:
+      type: object
+      required:
+        - field
+        - issue
+      properties:
+        field:
+          type: string
+          example: title
+        issue:
+          type: string
+          example: Tieu de khong duoc de trong
+
+    ErrorResponse:
+      type: object
+      required:
+        - success
+        - error
+        - timestamp
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+          example: false
+        error:
+          type: object
+          required:
+            - code
+            - message
+            - details
+          properties:
+            code:
+              type: string
+              example: VALIDATION_FAILED
+            message:
+              type: string
+              example: Du lieu khong hop le
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorDetail'
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-12-24T10:00:00Z'
+
+  responses:
+
+    BadRequest:
+      description: Request hoac tham so khong hop le
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: BAD_REQUEST
+              message: Tham so khong hop le
+              details: []
+            timestamp: '2026-12-24T10:00:00Z'
+
+    Unauthorized:
+      description: Nguoi dung chua duoc xac thuc
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+            example: Bearer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: UNAUTHORIZED
+              message: Vui long dang nhap
+              details: []
+            timestamp: '2026-12-24T10:00:00Z'
+
+    Forbidden:
+      description: Nguoi dung khong co quyen truy cap
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: FORBIDDEN
+              message: Ban khong co quyen thuc hien thao tac nay
+              details: []
+            timestamp: '2026-12-24T10:00:00Z'
+
+    NotFound:
+      description: Khong tim thay tai nguyen
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: POST_NOT_FOUND
+              message: Khong tim thay bai viet
+              details: []
+            timestamp: '2026-12-24T10:00:00Z'
+
+    ValidationError:
+      description: Du lieu khong dap ung quy tac kiem tra
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: VALIDATION_FAILED
+              message: Du lieu gui len khong hop le
+              details:
+                - field: content
+                  issue: Noi dung khong duoc de trong
+            timestamp: '2026-12-24T10:00:00Z'
+
+    InternalError:
+      description: Loi he thong
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: INTERNAL_ERROR
+              message: He thong gap loi
+              details: []
+            timestamp: '2026-12-24T10:00:00Z'
