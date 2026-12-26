@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant A as Transaction A
+    participant D as Database
+    participant B as Transaction B
+    Note over D: Initial balance = 100 USD
+    A->>D: Read balance
+    D-->>A: 100 USD
+    B->>D: Read balance
+    D-->>B: 100 USD
+    A->>D: Update balance = 50
+    B->>D: Update balance = 20
+    Note over A,B: Both withdrawals succeed
+    Note over D: Lost Update

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="690" viewBox="0 0 1000 690">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+    <path d="M0,0 L0,6 L9,3 Z" fill="#475569"/>
+  </marker>
+</defs>
+
+<rect width="1000" height="690" fill="#ffffff"/>
+
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arrow)">
+  <path d="M460 130 V195"/>
+  <path d="M540 195 V130"/>
+  <path d="M390 225 H265"/>
+  <path d="M500 255 V325"/>
+  <path d="M500 385 V405 H280 V430"/>
+  <path d="M500 385 V405 H720 V430"/>
+  <path d="M280 480 V520"/>
+  <path d="M720 480 V520"/>
+  <path d="M170 545 H90 V255"/>
+  <path d="M720 570 V610"/>
+</g>
+
+<g font-family="Arial" font-size="15" fill="#334155" text-anchor="middle">
+  <text x="500" y="36" font-size="25" font-weight="bold">MESSAGE QUEUE ARCHITECTURE</text>
+  <text x="390" y="164">POST /orders</text>
+  <text x="659" y="164">202 Accepted + Order ID</text>
+  <text x="326" y="212" font-size="12">Save PENDING</text>
+  <text x="599" y="293">OrderCreated</text>
+  <text x="500" y="400" font-size="12">Publish / Subscribe</text>
+  <text x="94" y="475" transform="rotate(-90 94 475)">Update Inventory</text>
+</g>
+
+<g stroke-width="1.5">
+  <rect x="390" y="80" width="220" height="50" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+  <rect x="390" y="195" width="220" height="60" rx="8" fill="#2563eb"/>
+  <rect x="65" y="195" width="200" height="60" rx="8" fill="#e9d5ff" stroke="#9333ea"/>
+  <rect x="350" y="325" width="300" height="60" rx="8" fill="#ea580c"/>
+  <rect x="170" y="430" width="220" height="50" rx="8" fill="#fde68a" stroke="#d97706"/>
+  <rect x="610" y="430" width="220" height="50" rx="8" fill="#fde68a" stroke="#d97706"/>
+  <rect x="170" y="520" width="220" height="50" rx="8" fill="#0f766e"/>
+  <rect x="610" y="520" width="220" height="50" rx="8" fill="#0f766e"/>
+  <rect x="610" y="610" width="220" height="50" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+</g>
+
+<g font-family="Arial" font-size="17" font-weight="bold" text-anchor="middle">
+  <text x="500" y="111" fill="#1e3a8a">Client</text>
+  <text x="500" y="231" fill="white">Order API</text>
+  <text x="165" y="231" fill="#581c87">PostgreSQL</text>
+  <text x="500" y="361" fill="white">RabbitMQ Exchange</text>
+  <text x="280" y="461" fill="#78350f">Inventory Queue</text>
+  <text x="720" y="461" fill="#78350f">Email Queue</text>
+  <text x="280" y="551" fill="white">Inventory Worker</text>
+  <text x="720" y="551" fill="white">Email Worker</text>
+  <text x="720" y="641" fill="#166534">Invoice and Email</text>
+</g>
+</svg>

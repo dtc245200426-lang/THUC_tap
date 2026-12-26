@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant A as Order API
+    participant D as Database
+    participant M as RabbitMQ Exchange
+    participant Q1 as Inventory Queue
+    participant Q2 as Email Queue
+    participant W1 as Inventory Worker
+    participant W2 as Email Worker
+
+    C->>A: POST /orders
+    A->>D: INSERT Order (PENDING)
+    D-->>A: Order ID
+    A->>M: Publish OrderCreated
+    M->>Q1: Route Message
+    M->>Q2: Route Message
+    M-->>A: Publisher Confirm
+    A-->>C: 202 Accepted + Order ID
+
+    par Inventory Processing
+        Q1->>W1: Deliver Message
+        W1->>D: Update Inventory
+        D-->>W1: Success
+        W1-->>Q1: ACK
+    and Email Processing
+        Q2->>W2: Deliver Message
+        W2->>W2: Generate Invoice and Send Email
+        W2-->>Q2: ACK
+    end

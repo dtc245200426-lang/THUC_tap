@@ -1,0 +1,18 @@
+flowchart TD
+    C[Client] -->|POST /orders| A[Order API]
+    A -->|Save Order PENDING| D[(PostgreSQL)]
+    A -->|Publish OrderCreated| E[RabbitMQ Exchange]
+    A -->|202 Accepted + Order ID| C
+    E --> Q1[Inventory Queue]
+    E --> Q2[Email Queue]
+    Q1 --> W1[Inventory Worker]
+    Q2 --> W2[Email Worker]
+    W1 -->|Update Inventory| D
+    W2 --> S[Email Service]
+
+    style A fill:#2563EB,color:#FFFFFF
+    style E fill:#EA580C,color:#FFFFFF
+    style Q1 fill:#FDE68A,color:#000000
+    style Q2 fill:#FDE68A,color:#000000
+    style W1 fill:#0F766E,color:#FFFFFF
+    style W2 fill:#0F766E,color:#FFFFFF

@@ -1,0 +1,29 @@
+{
+  "devDependencies": {
+    "@types/amqplib": "^0.10.8",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "amqplib": "^2.4.5",
+    "pg": "^8.23.1"
+  },
+  "name": "buoi-9-async-message-queue-concurrency",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsx src/message-queue/producer.ts",
+    "test": "npm run build && node --test --test-concurrency=1 dist/tests/concurrency.test.js",
+    "producer": "tsx src/message-queue/producer.ts",
+    "inventory": "tsx src/message-queue/inventory-worker.ts",
+    "email": "tsx src/message-queue/email-worker.ts",
+    "race": "tsx src/concurrency/race-condition.ts",
+    "pessimistic": "tsx src/concurrency/pessimistic-demo.ts",
+    "optimistic": "tsx src/concurrency/optimistic-demo.ts",
+    "atomic": "tsx src/concurrency/atomic-demo.ts",
+    "deadlock": "tsx src/concurrency/deadlock-demo.ts",
+    "idempotency": "tsx src/idempotency/idempotency-demo.ts"
+  }
+}
