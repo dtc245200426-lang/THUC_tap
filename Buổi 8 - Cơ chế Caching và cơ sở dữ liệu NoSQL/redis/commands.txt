@@ -1,0 +1,18 @@
+DEL buoi8:product:1 buoi8:user:1 buoi8:jobs buoi8:likes buoi8:leaderboard
+
+SET buoi8:product:1 "Laptop" EX 3600
+GET buoi8:product:1
+TTL buoi8:product:1
+
+HSET buoi8:user:1 name "Nguyen Van An" age 22
+HGETALL buoi8:user:1
+
+RPUSH buoi8:jobs "Job 1" "Job 2" "Job 3"
+LRANGE buoi8:jobs 0 -1
+
+SADD buoi8:likes user1 user2 user3 user1
+SMEMBERS buoi8:likes
+SCARD buoi8:likes
+
+ZADD buoi8:leaderboard 150 userA 200 userB 100 userC
+ZREVRANGE buoi8:leaderboard 0 -1 WITHSCORES

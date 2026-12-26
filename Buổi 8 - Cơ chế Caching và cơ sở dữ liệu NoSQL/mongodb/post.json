@@ -1,0 +1,35 @@
+{
+    "id": 1,
+    "title": "Learning Backend Development",
+    "content": "Learning Redis, MongoDB and database migration.",
+    "author_id": 101,
+    "created_at": {
+        "$date": "2026-12-26T08:00:00.000Z"
+    },
+    "tags": [
+        "backend",
+        "redis",
+        "mongodb"
+    ],
+    "likes": [
+        102,
+        103,
+        104
+    ],
+    "comments": [
+        {
+            "user_id": 103,
+            "content": "Great article!",
+            "created_at": {
+                "$date": "2026-12-26T09:30:00.000Z"
+            }
+        },
+        {
+            "user_id": 102,
+            "content": "Thank you for sharing.",
+            "created_at": {
+                "$date": "2026-12-26T09:00:00.000Z"
+            }
+        }
+    ]
+}
