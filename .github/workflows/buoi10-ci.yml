@@ -154,8 +154,8 @@ jobs:
             -t "$IMAGE:sha-$GITHUB_SHA" \
             .
 
-          docker push "$IMAGE:sha-$GITHUB_SHA"
-          docker push "$IMAGE:latest"
+          docker push --platform linux/amd64 "$IMAGE:sha-$GITHUB_SHA"
+          docker push --platform linux/amd64 "$IMAGE:latest"
 
           echo "Docker image published: $IMAGE"
 
@@ -251,5 +251,6 @@ jobs:
       - name: Logout registry
         if: always()
         run: docker logout ghcr.io
+
 
 
