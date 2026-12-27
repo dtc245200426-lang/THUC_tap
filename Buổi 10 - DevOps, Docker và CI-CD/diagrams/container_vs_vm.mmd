@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph Docker
+        A1[Application 1] --> E[Docker Engine]
+        A2[Application 2] --> E
+        A3[Application 3] --> E
+        E --> K[Shared Host Kernel]
+        K --> H1[Hardware]
+    end
+
+    subgraph VirtualMachines
+        B1[Application 1] --> G1[Guest OS 1]
+        B2[Application 2] --> G2[Guest OS 2]
+        G1 --> V[Hypervisor]
+        G2 --> V
+        V --> H2[Hardware]
+    end

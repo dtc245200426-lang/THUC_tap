@@ -1,0 +1,53 @@
+{
+    "name": "advanced-task-management-system",
+    "version": "1.0.0",
+    "description": "Advanced Task Management System - Backend Capstone Project",
+    "private": true,
+    "scripts": {
+        "build": "tsc",
+        "typecheck": "tsc --noEmit",
+        "dev": "tsx watch src/server.ts",
+        "start": "node dist/src/server.js",
+        "migrate": "tsx src/database/migrate.ts",
+        "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\" --no-error-on-unmatched-pattern",
+        "test": "node --import tsx --test \"tests/*.test.ts\"",
+        "test:coverage": "c8 --all --include \"src/modules/**/*-service.ts\" --check-coverage --lines 80 --statements 80 --functions 80 --branches 80 --reporter=text --reporter=html npm test",
+        "test:integration": "node --import tsx --test \"tests/*.integration.ts\"",
+        "setup:env": "node scripts/setup-env.mjs",
+        "migrate:prod": "node dist/src/database/migrate.js"
+    },
+    "dependencies": {
+        "amqplib": "^2.4.5",
+        "bcryptjs": "^3.0.3",
+        "cors": "^2.8.6",
+        "dotenv": "^18.0.10",
+        "express": "^5.3.0",
+        "helmet": "^9.0.0",
+        "jsonwebtoken": "^9.0.3",
+        "nodemailer": "^11.4.1",
+        "pg": "^8.23.1",
+        "pino": "^10.4.0",
+        "redis": "^6.4.0",
+        "swagger-ui-express": "^5.0.1",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@types/amqplib": "^0.10.8",
+        "@types/cors": "^2.8.19",
+        "@types/express": "^5.0.6",
+        "@types/jsonwebtoken": "^9.0.10",
+        "@types/node": "^24.19.5",
+        "@types/nodemailer": "^8.0.2",
+        "@types/pg": "^8.23.1",
+        "@types/supertest": "^7.2.1",
+        "@types/swagger-ui-express": "^4.1.8",
+        "c8": "^12.0.0",
+        "eslint": "^10.17.0",
+        "globals": "^17.15.1",
+        "supertest": "^7.3.2",
+        "tsx": "^4.23.16",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.77.0"
+    }
+}

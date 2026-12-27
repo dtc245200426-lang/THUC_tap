@@ -1,0 +1,36 @@
+sequenceDiagram
+    actor Client
+    participant API as Task API
+    participant DB as PostgreSQL
+    participant P as Outbox Publisher
+    participant MQ as RabbitMQ
+    participant W as Email Worker
+    participant SMTP as Mailpit
+
+    Client->>API: POST Task with assignee
+    API->>DB: BEGIN Transaction
+    API->>DB: INSERT Task
+    API->>DB: INSERT Outbox Event
+    API->>DB: COMMIT
+    API-->>Client: 201 Created
+
+    P->>DB: Read pending event
+    P->>MQ: Publish persistent message
+    MQ-->>P: Publisher Confirm
+    P->>DB: Mark published
+
+    MQ->>W: TASK_ASSIGNED
+    W->>DB: Check event and delivery record
+
+    alt New notification
+        W->>SMTP: Send email
+        SMTP-->>W: Accepted
+        W->>DB: Commit delivery record
+        W->>MQ: ACK
+    else Duplicate event
+        W->>MQ: ACK without sending
+    else Processing failure
+        W->>MQ: Publish to Retry Queue
+        MQ-->>W: Publisher Confirm
+        W->>MQ: ACK original message
+    end

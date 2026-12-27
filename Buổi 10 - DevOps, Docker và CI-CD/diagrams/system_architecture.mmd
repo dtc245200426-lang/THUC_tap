@@ -1,0 +1,14 @@
+flowchart TD
+    Client --> Nginx
+    Nginx --> API1[API Instance 1]
+    Nginx --> API2[API Instance 2]
+    API1 --> PostgreSQL
+    API2 --> PostgreSQL
+    API1 --> Redis
+    API2 --> Redis
+    PostgreSQL --> OutboxPublisher
+    OutboxPublisher --> RabbitMQ
+    RabbitMQ --> EmailWorker
+    EmailWorker --> Mailpit
+    EmailWorker --> PostgreSQL
+

@@ -1,0 +1,254 @@
+name: Buoi 10 - Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Buổi 10 - DevOps, Docker và CI-CD/**'
+      - '.github/workflows/buoi10-ci.yml'
+
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Buổi 10 - DevOps, Docker và CI-CD/**'
+      - '.github/workflows/buoi10-ci.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-check:
+    name: Backend Quality Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: 'Buổi 10 - DevOps, Docker và CI-CD'
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: 'Buổi 10 - DevOps, Docker và CI-CD/package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Initialize environment
+        run: npm run setup:env
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build TypeScript
+        run: npm run build
+
+      - name: Run unit tests and coverage
+        run: npm run test:coverage
+
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build Docker image
+        run: docker compose build app
+
+      - name: Generate local TLS certificate
+        run: |
+          mkdir -p nginx/certs
+          openssl req -x509 -nodes -days 7 \
+            -newkey rsa:2048 \
+            -keyout nginx/certs/localhost.key \
+            -out nginx/certs/localhost.crt \
+            -subj "/CN=localhost" \
+            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+
+      - name: Start infrastructure
+        run: docker compose up -d --wait db redis rabbitmq mailpit
+
+      - name: Apply database migrations
+        run: docker compose run --rm --no-deps app npm run migrate:prod
+
+      - name: Start complete system
+        run: docker compose up -d --wait --no-build
+
+      - name: Check application health
+        run: |
+          curl --fail --retry 10 --retry-connrefused http://localhost:3008/health
+
+      - name: Check Nginx HTTPS
+        run: |
+          curl --fail --retry 10 --retry-connrefused \
+            --cacert nginx/certs/localhost.crt \
+            https://localhost:8448/health
+
+      - name: Run integration tests
+        run: npm run test:integration
+
+      - name: Inspect container status
+        if: always()
+        run: docker compose ps
+
+      - name: Stop CI containers
+        if: always()
+        run: docker compose down --volumes --remove-orphans
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: buoi10-coverage-report
+          path: 'Buổi 10 - DevOps, Docker và CI-CD/coverage/'
+          retention-days: 14
+          if-no-files-found: warn
+
+
+  publish-image:
+    name: Publish Docker Image
+    needs: quality-check
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      packages: write
+
+    defaults:
+      run:
+        working-directory: 'Buổi 10 - DevOps, Docker và CI-CD'
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Login to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Build and publish Docker image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/task-api"
+
+          docker build \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "$IMAGE:latest" \
+            -t "$IMAGE:sha-$GITHUB_SHA" \
+            .
+
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+
+          echo "Docker image published: $IMAGE"
+
+      - name: Logout from registry
+        if: always()
+        run: docker logout ghcr.io
+
+
+  deploy-staging:
+    name: Deploy Staging Environment
+    needs: publish-image
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      packages: read
+
+    defaults:
+      run:
+        working-directory: 'Buổi 10 - DevOps, Docker và CI-CD'
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Initialize environment
+        run: npm run setup:env
+
+      - name: Authenticate registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+      - name: Pull release image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/task-api"
+          docker pull "$IMAGE:sha-$GITHUB_SHA"
+          docker tag "$IMAGE:sha-$GITHUB_SHA" buoi10-task-api:dev
+
+      - name: Generate staging TLS certificate
+        run: |
+          mkdir -p nginx/certs
+          openssl req -x509 -nodes -days 7 \
+            -newkey rsa:2048 \
+            -keyout nginx/certs/localhost.key \
+            -out nginx/certs/localhost.crt \
+            -subj "/CN=localhost" \
+            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+
+      - name: Start infrastructure
+        run: docker compose up -d --wait db redis rabbitmq mailpit
+
+      - name: Database migration
+        run: docker compose run --rm --no-deps app npm run migrate:prod
+
+      - name: Deploy staging containers
+        run: docker compose up -d --no-build --wait
+
+      - name: Verify application health
+        run: curl --fail http://localhost:3008/health
+
+      - name: Verify HTTPS
+        run: |
+          curl --fail \
+            --cacert nginx/certs/localhost.crt \
+            https://localhost:8448/health
+
+      - name: Smoke and integration testing
+        run: npm run test:integration
+
+      - name: Deployment status
+        run: docker compose ps
+
+      - name: Cleanup staging
+        if: always()
+        run: docker compose down --volumes --remove-orphans
+
+      - name: Logout registry
+        if: always()
+        run: docker logout ghcr.io
+
